@@ -13,6 +13,9 @@ type SavedNote = Extract<LessonPageData, { view: "full" }>["note"];
 export function LessonNote({ note }: { note: SavedNote }) {
   const fetcher = useFetcher<{ ok: boolean; error?: string }>();
   const [draft, setDraft] = useState(note?.body ?? "");
+  // A save error is about the draft that was sent; once the Student edits
+  // it, the error no longer describes what is in the editor.
+  const [submittedDraft, setSubmittedDraft] = useState<string | null>(null);
   const isSaving = fetcher.state !== "idle";
   const status = noteDraftStatus(draft, note?.body ?? null);
 
@@ -21,7 +24,11 @@ export function LessonNote({ note }: { note: SavedNote }) {
       <CardContent className="p-6">
         <NoteHeader />
 
-        <fetcher.Form method="post" className="space-y-2">
+        <fetcher.Form
+          method="post"
+          className="space-y-2"
+          onSubmit={() => setSubmittedDraft(draft)}
+        >
           <input type="hidden" name="intent" value="save-note" />
           <Textarea
             name="body"
@@ -40,22 +47,28 @@ export function LessonNote({ note }: { note: SavedNote }) {
               {isSaving ? "Saving..." : "Save note"}
             </Button>
             <NoteSaveState
-              error={fetcher.data?.error}
+              error={draft === submittedDraft ? fetcher.data?.error : undefined}
               status={status}
               note={note}
             />
-            <span
-              className={cn(
-                "ml-auto text-xs",
-                status.tooLong ? "text-destructive" : "text-muted-foreground"
-              )}
-            >
-              {status.length} / {status.limit}
-            </span>
+            <NoteLength status={status} />
           </div>
         </fetcher.Form>
       </CardContent>
     </Card>
+  );
+}
+
+function NoteLength({ status }: { status: NoteDraftStatus }) {
+  return (
+    <span
+      className={cn(
+        "ml-auto text-xs",
+        status.tooLong ? "text-destructive" : "text-muted-foreground"
+      )}
+    >
+      {status.length} / {status.limit}
+    </span>
   );
 }
 
