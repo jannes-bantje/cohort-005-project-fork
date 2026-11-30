@@ -25,7 +25,7 @@ beforeEach(() => {
 
 let slugCounter = 0;
 
-function addCourse(status: CourseStatus) {
+function addCourse(status: CourseStatus, createdAt?: string) {
   slugCounter += 1;
   return db
     .insert(schema.courses)
@@ -37,6 +37,7 @@ function addCourse(status: CourseStatus) {
       instructorId,
       categoryId,
       status,
+      createdAt,
     })
     .returning()
     .get().id;
@@ -107,5 +108,46 @@ describe("getCatalogueStats", () => {
     for (let i = 0; i < 55; i++) addCourse(CourseStatus.Published);
 
     expect(stats().publishedCourses).toBe(56);
+  });
+});
+
+function featured(limit: number) {
+  return createLandingPage(db).getFeaturedCourses(limit);
+}
+
+describe("getFeaturedCourses", () => {
+  it("lists only published courses", () => {
+    addCourse(CourseStatus.Draft);
+    addCourse(CourseStatus.Archived);
+
+    expect(featured(3).map((course) => course.id)).toEqual([publishedCourseId]);
+  });
+
+  it("lists the newest first, up to the limit", () => {
+    addCourse(CourseStatus.Published, "2028-01-01 00:00:00");
+    const newest = addCourse(CourseStatus.Published, "2030-01-01 00:00:00");
+    const next = addCourse(CourseStatus.Published, "2029-01-01 00:00:00");
+
+    expect(featured(2).map((course) => course.id)).toEqual([newest, next]);
+  });
+
+  it("counts lessons across every module of each course", () => {
+    addLessons(publishedCourseId, 3);
+    addLessons(publishedCourseId, 2);
+    const empty = addCourse(CourseStatus.Published);
+
+    const counts = Object.fromEntries(
+      featured(3).map((course) => [course.id, course.lessonCount])
+    );
+    expect(counts).toEqual({ [publishedCourseId]: 5, [empty]: 0 });
+  });
+
+  it("names each course's instructor and category", () => {
+    const [course] = featured(1);
+
+    expect(course).toMatchObject({
+      instructorName: "Test Instructor",
+      categoryName: "Programming",
+    });
   });
 });

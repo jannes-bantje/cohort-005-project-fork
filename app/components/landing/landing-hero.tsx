@@ -2,17 +2,10 @@ import { Link } from "react-router";
 import { ArrowRight, BookOpen, User } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { CourseImage } from "~/components/course-image";
-import type { CatalogueStats } from "~/modules/landing-page/index.server";
-
-type PreviewCourse = {
-  id: number;
-  title: string;
-  slug: string;
-  coverImageUrl: string | null;
-  instructorName: string | null;
-  categoryName: string | null;
-  lessonCount: number;
-};
+import type {
+  CatalogueStats,
+  FeaturedCourse,
+} from "~/modules/landing-page/index.server";
 
 export function LandingHero({
   stats,
@@ -20,7 +13,7 @@ export function LandingHero({
   signedIn,
 }: {
   stats: CatalogueStats;
-  previewCourses: PreviewCourse[];
+  previewCourses: FeaturedCourse[];
   signedIn: boolean;
 }) {
   return (
@@ -54,7 +47,7 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
-function CoursePreviewStack({ courses }: { courses: PreviewCourse[] }) {
+function CoursePreviewStack({ courses }: { courses: FeaturedCourse[] }) {
   const [front, ...behind] = courses;
   if (!front) return null;
 
@@ -122,7 +115,7 @@ function HeroActions({ signedIn }: { signedIn: boolean }) {
   );
 }
 
-function PreviewCard({ course }: { course: PreviewCourse }) {
+function PreviewCard({ course }: { course: FeaturedCourse }) {
   return (
     <Link
       to={`/courses/${course.slug}`}
@@ -145,7 +138,7 @@ function PreviewCard({ course }: { course: PreviewCourse }) {
         <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
             <User className="size-3" />
-            {course.instructorName ?? "Instructor"}
+            {course.instructorName}
           </span>
           <span className="flex items-center gap-1">
             <BookOpen className="size-3" />

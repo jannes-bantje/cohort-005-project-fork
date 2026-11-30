@@ -1,7 +1,9 @@
 import { db } from "~/db";
 import { getCatalogueStats, type Db } from "./lib/catalogue-stats";
+import { getFeaturedCourses } from "./lib/featured-courses";
 
 export type { CatalogueStats } from "./lib/catalogue-stats";
+export type { FeaturedCourse } from "./lib/featured-courses";
 
 /**
  * The figures the landing page shows, bound to a database. The app uses
@@ -17,6 +19,12 @@ export function createLandingPage(database: Db) {
      */
     getCatalogueStats() {
       return getCatalogueStats(database);
+    },
+    /**
+     * The newest published courses, newest first, each with its lesson count.
+     */
+    getFeaturedCourses(limit: number) {
+      return getFeaturedCourses(database, limit);
     },
   };
 }
