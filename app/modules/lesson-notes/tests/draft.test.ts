@@ -57,4 +57,17 @@ describe("noteDraftStatus", () => {
     expect(status.tooLong).toBe(true);
     expect(status.canSave).toBe(false);
   });
+
+  it("treats a draft as saved when it differs from the Note only by surrounding whitespace", () => {
+    const status = noteDraftStatus("hello \n", "hello");
+    expect(status.unsaved).toBe(false);
+    expect(status.canSave).toBe(false);
+  });
+
+  it("measures the draft as the server will save it, trimmed", () => {
+    const status = noteDraftStatus(`  ${"a".repeat(MAX_NOTE_LENGTH)}  `, null);
+    expect(status.length).toBe(MAX_NOTE_LENGTH);
+    expect(status.tooLong).toBe(false);
+    expect(status.canSave).toBe(true);
+  });
 });
