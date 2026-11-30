@@ -22,7 +22,11 @@ export function LandingHero({
         aria-hidden
         className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-primary/5 to-transparent"
       />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-6 py-20 lg:grid-cols-[1.1fr_1fr] lg:py-28">
+      <div
+        className={`relative mx-auto grid max-w-6xl items-center gap-16 px-6 py-20 lg:py-28 ${
+          previewCourses.length > 0 ? "lg:grid-cols-[1.1fr_1fr]" : ""
+        }`}
+      >
         <div>
           <HeroCopy />
           <HeroActions signedIn={signedIn} />
