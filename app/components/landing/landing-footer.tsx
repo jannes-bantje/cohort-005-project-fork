@@ -13,37 +13,25 @@ export function LandingFooter({ signedIn }: { signedIn: boolean }) {
           </p>
         </div>
         <nav className="flex gap-6 text-sm text-muted-foreground">
-          <Link
-            to="/courses"
-            className="transition-colors hover:text-foreground"
-          >
-            Courses
-          </Link>
+          <FooterLink to="/courses">Courses</FooterLink>
           {signedIn ? (
-            <Link
-              to="/dashboard"
-              className="transition-colors hover:text-foreground"
-            >
-              Dashboard
-            </Link>
+            <FooterLink to="/dashboard">Dashboard</FooterLink>
           ) : (
             <>
-              <Link
-                to="/login"
-                className="transition-colors hover:text-foreground"
-              >
-                Log In
-              </Link>
-              <Link
-                to="/signup"
-                className="transition-colors hover:text-foreground"
-              >
-                Sign Up
-              </Link>
+              <FooterLink to="/login">Log In</FooterLink>
+              <FooterLink to="/signup">Sign Up</FooterLink>
             </>
           )}
         </nav>
       </div>
     </footer>
+  );
+}
+
+function FooterLink({ to, children }: { to: string; children: string }) {
+  return (
+    <Link to={to} className="transition-colors hover:text-foreground">
+      {children}
+    </Link>
   );
 }
